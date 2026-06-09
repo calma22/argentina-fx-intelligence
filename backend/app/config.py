@@ -1,6 +1,25 @@
+import sys
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _bootstrap_user_config() -> None:
+    """Load config.json into environment before Settings is instantiated."""
+    try:
+        root = Path(__file__).resolve().parents[2]
+        agent_dir = root / "agent"
+        if str(agent_dir) not in sys.path:
+            sys.path.insert(0, str(agent_dir))
+        from config_loader import apply_config_to_env, load_user_config
+
+        apply_config_to_env(load_user_config())
+    except Exception:
+        pass
+
+
+_bootstrap_user_config()
 
 
 class Settings(BaseSettings):

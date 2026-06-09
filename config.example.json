@@ -1,0 +1,12 @@
+{
+  "wise_api_token": "",
+  "exchangerate_api_key": "",
+  "openai_api_key": "",
+  "telegram_bot_token": "",
+  "telegram_chat_id": "",
+  "schedule": {
+    "hour": 8,
+    "minute": 0,
+    "timezone": "America/Argentina/Buenos_Aires"
+  }
+}

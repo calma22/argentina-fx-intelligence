@@ -1,5 +1,11 @@
-# Local tools (portable git/gh)
+# User configuration (contains API keys)
+config.json
+
+# Local tools (portable git/gh/node/postgres)
 .tools/
+pgdata/
+pg.log
+.env
 
 # Dependencies
 node_modules/

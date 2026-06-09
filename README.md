@@ -1,197 +1,177 @@
 # Argentina FX Intelligence
 
-Autonomous macroeconomic analysis system that helps European citizens living in Argentina decide when to exchange EUR into Argentine Pesos.
+Agente autonomo per decidere quando cambiare **EUR → ARS**.
+Si installa su un PC o VM sempre accesa e ogni mattina alle **08:00 (ora Argentina)**:
 
-Every day at **08:00 Argentina time**, the system collects market data, runs forecasts, computes a weighted decision score (0–100), generates an AI explanation, and sends a Telegram notification.
+1. Raccoglie dati economici e finanziari
+2. Calcola un punteggio 0–100
+3. Ti invia la raccomandazione su **Telegram**
 
-## Features
+Funziona in background come **servizio Windows** o **daemon Linux** — nessun cloud richiesto.
 
-- **Daily Score (0–100)** with actionable recommendations:
-  - `STRONGLY WAIT` (0–39)
-  - `WAIT` (40–59)
-  - `EXCHANGE PARTIALLY` (60–74)
-  - `BUY PESOS` (75–89)
-  - `EXCHANGE IMMEDIATELY` (90–100)
+## Raccomandazioni
 
-- **Data Sources**: ECB, Wise API, ExchangeRate API, INDEC, BCRA (REM + reserves), Yahoo Finance (Merval), country risk feeds, and 7 news RSS sources
-
-- **Forecast Engine**: ARIMA, Prophet, XGBoost ensemble for 7/30/90-day EUR/ARS, inflation, and country risk
-
-- **News AI**: Classifies articles as positive/neutral/negative for the peso; detects political events
-
-- **Purchasing Power Simulator**: Compare immediate, weekly, monthly, and AI-guided exchange strategies
-
-- **Telegram Bot**: Daily score, recommendation, forecasts, and top 3 reasons
-
-## Architecture
-
-```
-┌─────────────┐     ┌──────────────┐     ┌────────────┐
-│  Next.js    │────▶│   FastAPI    │────▶│ PostgreSQL │
-│  Dashboard  │     │   Backend    │     │  Database  │
-└─────────────┘     └──────┬───────┘     └────────────┘
-                           │
-              ┌────────────┼────────────┐
-              ▼            ▼            ▼
-         Collectors   Forecasts    Telegram
-         News AI      Decision     Scheduler
-```
-
-## Quick Start (Docker)
-
-### Prerequisites
-
-- Docker & Docker Compose
-- (Optional) API keys for enhanced data: Wise, ExchangeRate API, OpenAI, Telegram
-
-### Installation
-
-```bash
-git clone <your-repo-url>
-cd argentina-fx-intelligence
-
-cp .env.example .env
-# Edit .env with your API keys (optional)
-
-docker compose up --build -d
-```
-
-### First Run
-
-Trigger the initial data pipeline:
-
-```bash
-curl -X POST http://localhost:8000/api/v1/pipeline/run
-```
-
-Open the dashboard: **http://localhost:3000**
-
-API documentation: **http://localhost:8000/docs**
-
-## Local Development
-
-### Backend
-
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# Start PostgreSQL (or use Docker for db only)
-docker compose up db -d
-
-export DATABASE_URL=postgresql://argfx:argfx_secret@localhost:5432/argentina_fx
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
-```
-
-### Frontend
-
-```bash
-cd frontend
-npm install
-export NEXT_PUBLIC_API_URL=http://localhost:8000
-npm run dev
-```
-
-### Run Tests
-
-```bash
-cd backend
-pytest -v --cov=app
-```
-
-## Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `WISE_API_TOKEN` | No | Wise API for live EUR/ARS rates |
-| `EXCHANGERATE_API_KEY` | No | ExchangeRate-API.com key (demo works) |
-| `OPENAI_API_KEY` | No | Enables GPT-based news classification |
-| `TELEGRAM_BOT_TOKEN` | No | Telegram bot token from @BotFather |
-| `TELEGRAM_CHAT_ID` | No | Your Telegram chat ID |
-| `DAILY_JOB_HOUR` | No | Scheduler hour (default: 8, Argentina time) |
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Health check |
-| GET | `/api/v1/dashboard` | Today's score, indicators, forecasts |
-| GET | `/api/v1/dashboard/history` | Score history (30 days) |
-| POST | `/api/v1/simulation` | Purchasing power simulation |
-| POST | `/api/v1/pipeline/run` | Trigger daily data pipeline |
-
-### Simulation Example
-
-```bash
-curl -X POST http://localhost:8000/api/v1/simulation \
-  -H "Content-Type: application/json" \
-  -d '{"monthly_salary_eur": 3000, "months": 12}'
-```
-
-## Decision Engine Weights
-
-| Component | Weight |
+| Punteggio | Azione |
 |-----------|--------|
-| Exchange Rate Trend | 25% |
-| Inflation Trend | 20% |
-| Expected Inflation (REM) | 15% |
-| Country Risk | 10% |
-| Central Bank Reserves | 10% |
-| Political Risk | 10% |
-| Market Sentiment | 10% |
+| 0–39 | **STRONGLY WAIT** |
+| 40–59 | **WAIT** |
+| 60–74 | **EXCHANGE PARTIALLY** |
+| 75–89 | **BUY PESOS** |
+| 90–100 | **EXCHANGE IMMEDIATELY** |
 
-## Telegram Setup
+## Requisiti
 
-1. Create a bot via [@BotFather](https://t.me/BotFather)
-2. Get your chat ID via [@userinfobot](https://t.me/userinfobot)
-3. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`
-4. Restart the backend
+- **Windows 10/11** o **Linux** (VM consigliata per 24/7)
+- **Python 3.12+** installato
+- Connessione internet
+- Account Telegram (per le notifiche)
 
-## Database Schema
+## Installazione Windows (PC o VM)
 
-Tables: `exchange_rates`, `inflation_data`, `inflation_expectations`, `merval_index`, `sovereign_bonds`, `country_risk`, `central_bank_reserves`, `news_articles`, `news_sentiment_daily`, `forecasts`, `daily_scores`, `daily_reports`
+### 1. Clona il repository
 
-Migrations managed via Alembic:
+```powershell
+git clone https://github.com/calma22/argentina-fx-intelligence.git
+cd argentina-fx-intelligence
+```
+
+### 2. Configura API e Telegram
+
+```powershell
+copy config.example.json config.json
+notepad config.json
+```
+
+Compila solo questi campi:
+
+```json
+{
+  "wise_api_token": "opzionale",
+  "exchangerate_api_key": "opzionale",
+  "openai_api_key": "opzionale",
+  "telegram_bot_token": "OBBLIGATORIO per notifiche",
+  "telegram_chat_id": "OBBLIGATORIO per notifiche",
+  "schedule": {
+    "hour": 8,
+    "minute": 0,
+    "timezone": "America/Argentina/Buenos_Aires"
+  }
+}
+```
+
+### 3. Installa come servizio Windows
+
+Apri **PowerShell come Amministratore**:
+
+```powershell
+cd argentina-fx-intelligence
+.\install-agent.ps1
+```
+
+Il servizio `ArgentinaFXAgent`:
+- Si avvia automaticamente ad ogni boot
+- Gira in background senza finestra
+- Include PostgreSQL integrato (nessuna installazione separata)
+
+### 4. Verifica
+
+```powershell
+Get-Service ArgentinaFXAgent
+curl http://localhost:8000/health
+```
+
+Log in `logs\agent.log`
+
+## Installazione Linux (VM 24/7)
 
 ```bash
-cd backend
-alembic upgrade head
+git clone https://github.com/calma22/argentina-fx-intelligence.git
+cd argentina-fx-intelligence
+cp config.example.json config.json
+nano config.json   # inserisci API e Telegram
+
+chmod +x install-agent.sh
+sudo ./install-agent.sh
 ```
 
-## Project Structure
+Comandi utili:
+
+```bash
+sudo systemctl status argentina-fx-agent
+sudo systemctl restart argentina-fx-agent
+sudo journalctl -u argentina-fx-agent -f
+```
+
+## Configurazione Telegram
+
+1. Crea un bot con [@BotFather](https://t.me/BotFather) → copia il **token**
+2. Ottieni il tuo **chat ID** con [@userinfobot](https://t.me/userinfobot)
+3. Inseriscili in `config.json`
+4. Riavvia il servizio:
+
+```powershell
+# Windows
+.\.tools\nssm\nssm.exe restart ArgentinaFXAgent
+
+# Linux
+sudo systemctl restart argentina-fx-agent
+```
+
+## Cosa ricevi ogni mattina su Telegram
 
 ```
-├── backend/
-│   ├── app/
-│   │   ├── api/routes/       # FastAPI endpoints
-│   │   ├── models/           # SQLAlchemy models
-│   │   ├── schemas/          # Pydantic schemas
-│   │   ├── services/
-│   │   │   ├── collectors/   # Data source adapters
-│   │   │   ├── forecast/     # ARIMA, Prophet, XGBoost
-│   │   │   ├── decision/     # Weighted scoring engine
-│   │   │   ├── news/         # RSS + AI classification
-│   │   │   ├── simulation/   # Purchasing power tool
-│   │   │   └── notifications/# Telegram bot
-│   │   └── workers/          # APScheduler daily job
-│   ├── alembic/              # Database migrations
-│   └── tests/
-├── frontend/
-│   └── src/
-│       ├── app/              # Next.js pages
-│       └── components/       # Dashboard UI
-├── docker-compose.yml
-└── .github/workflows/ci.yml
+🇦🇷 Argentina FX Intelligence
+
+Score: 78/100
+Recommendation: BUY PESOS
+Confidence: 82%
+
+Top 3 Reasons:
+1. Exchange Rate Trend is favorable...
+2. Inflation Trend is favorable...
+3. ...
+
+Forecasts:
+  7d EUR/ARS: 1,450
+  30d EUR/ARS: 1,495
 ```
+
+## API locale (opzionale)
+
+Il servizio espone un'API locale per consultare dati e storico:
+
+- http://localhost:8000/docs
+- http://localhost:8000/api/v1/dashboard
+
+## Disinstallazione
+
+```powershell
+# Windows (come Amministratore)
+.\uninstall-agent.ps1
+```
+
+```bash
+# Linux
+sudo ./uninstall-agent.sh
+```
+
+## Struttura
+
+```
+├── config.json          ← unica configurazione utente (API + Telegram)
+├── agent/
+│   ├── runner.py        ← processo principale 24/7
+│   └── postgres_manager.py
+├── backend/             ← motore analisi, scheduler, Telegram
+├── install-agent.ps1    ← installer Windows
+├── install-agent.sh     ← installer Linux
+└── logs/                ← log dell'agente
+```
+
+## Dashboard web (opzionale)
+
+Per il dashboard grafico su http://localhost:3000, usa `setup-local.ps1` e `start-local.ps1` (richiede Node.js). L'agente funziona anche senza.
 
 ## Disclaimer
 
-This system provides informational analysis only. It is **not financial advice**. Exchange rate decisions involve significant risk. Always consult a qualified financial advisor.
-
-## License
-
-MIT
+Solo a scopo informativo. Non è consulenza finanziaria.

@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0a0f1a;
+  --foreground: #e8edf5;
+  --card: #111827;
+  --accent: #74acdf;
+}
+
+body {
+  color: var(--foreground);
+  background: linear-gradient(135deg, #0a0f1a 0%, #0d1b2a 50%, #1b2838 100%);
+  min-height: 100vh;
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl;
+  }
+}
